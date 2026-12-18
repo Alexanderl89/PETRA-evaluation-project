@@ -1,0 +1,26 @@
+__pycache__/
+.vscode/
+*/__pycache__/*
+.python-version
+.env
+.env.*
+.claude/settings.local.json
+output/
+evaluation/blind/
+evaluation/data/
+evaluation/workbook/
+/models/
+resources/
+*.nessus
+*/gguf_models/*
+*/downloaded_models/*
+*/models/*
+*.ipynb_checkpoints*
+*.ipynb.invalid*
+
+# Client data that may end up outside output/: logs, traces, workbooks and P1's returned answers
+*.log
+*.jsonl
+*.xlsx
+utvardering_*.html
+svar_*.json

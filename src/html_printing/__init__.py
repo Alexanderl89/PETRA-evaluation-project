@@ -1,0 +1,1 @@
+from .report import update_report_page

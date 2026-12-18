@@ -1,0 +1,5 @@
+{
+  "base_url": "http://127.0.0.1:8071/v1",
+  "api_key_env": null,
+  "default_model": "Qwen3.6-35B-A3B"
+}

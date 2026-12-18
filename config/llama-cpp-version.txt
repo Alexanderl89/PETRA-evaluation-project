@@ -1,0 +1,7 @@
+llama.cpp build used for all runs (reported by the server's /props):
+  b12840, commit 115deee8ecfbbacb1ab8a6137b62aac1f2f0724d (2026-11-28)
+  https://github.com/ggml-org/llama.cpp/releases/tag/b12840
+  built with GNU 16.2.0 for Linux x86_64, CUDA backend
+
+GPU: 1x NVIDIA A40 (46,068 MiB), driver 615.71.09
+CUDA: toolkit 13.2 (nvcc V13.2.86, used to build llama.cpp); driver supports CUDA 13.4

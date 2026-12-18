@@ -1,0 +1,12 @@
+{
+  "Qwen/Qwen3.8-27B": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+  "Qwen/Qwen3.6-35B-A3B": "345d467b117d1fd5eda9b879a5988de9ae5f47a7",
+  "google/gemma-4-31B-it": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+  "google/gemma-4-26B-A4B-it": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+  "meta-models/Muse-Glimmer-30B": "1297fd7dfeac4598948a5d15886968435c81c2b7",
+  "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9",
+  "ibm-granite/granite-4.2-30b": "9e668ce1c538387ef24d3644e9b0606647762636",
+  "zai-org/GLM-4.7-Flash": "7dd20894a642a0aa287e9827cb1a1f7f91386b67",
+  "google/gemma-4-31B-it-assistant": "627c5ec1458b9086b841a91e0512fd31fd2fbbf1",
+  "google/gemma-4-26B-A4B-it-assistant": "6e5aaaf4c42b98394530b8fda2e95cadd65c151c"
+}

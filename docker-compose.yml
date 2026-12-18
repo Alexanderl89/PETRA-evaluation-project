@@ -1,0 +1,71 @@
+services:
+  exploitdb-api:
+    image: vuls/go-exploitdb:v0.7.0
+    container_name: exploitdb_api
+    # `server` mode exposes the REST API (GET /cves/:cve) the exploit_by_cve
+    # MCP tool queries. The exploit-db data must be fetched first (see setup.sh).
+    command: server --bind 0.0.0.0 --port 1326
+    ports:
+      - "8670:1326"
+    networks:
+      - cve-network
+
+  cve-dictionary:
+    image: vuls/go-cve-dictionary:v0.16.2
+    container_name: cve_dictionary
+    # `server` mode exposes GET /cves/:cve, which the nvd_by_cve tool queries.
+    # The server exits when it has no data, so the container fetches NVD (all
+    # years) first, then starts the server. .fetched is written only after a
+    # successful fetch, so an interrupted fetch (empty cve.sqlite3) is redone.
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["[ -f .fetched ] || { go-cve-dictionary fetch nvd && touch .fetched; } || exit 1; exec go-cve-dictionary server --bind 0.0.0.0 --port 1323"]
+    ports:
+      - "8671:1323"
+    networks:
+      - cve-network
+
+  kev:
+    image: vuls/go-kev:v0.4.6
+    container_name: kev_api
+    # `server` mode exposes GET /cves/:cve, which the kev_by_cve tool queries.
+    # The CISA KEV data must be fetched first (see setup.sh).
+    command: server --bind 0.0.0.0 --port 1328
+    ports:
+      - "8672:1328"
+    networks:
+      - cve-network
+
+  searxng:
+    image: searxng/searxng:2026.11.23-a7163d091
+    container_name: searxng
+    # Local web search behind the mcp-searxng tools. settings.yml (JSON output on,
+    # limiter off) is written by setup.sh into resources/searxng/.
+    volumes:
+      - ./resources/searxng:/etc/searxng
+    ports:
+      - "8673:8080"
+    networks:
+      - cve-network
+
+  mcp-searxng:
+    image: isokoliuk/mcp-searxng:2.12.0
+    container_name: mcp_searxng
+    # MCP server (Streamable HTTP at /mcp) for searxng_web_search, web_url_read and
+    # searxng_search_suggestions. Reaches SearXNG on the internal network. The same
+    # port inside and out, because the server only accepts Host localhost:<its port>.
+    # web_url_read blocks private and loopback addresses (MCP_HTTP_ALLOW_PRIVATE_URLS unset).
+    environment:
+      - SEARXNG_URL=http://searxng:8080
+      - MCP_HTTP_PORT=8674
+      - MCP_HTTP_HOST=0.0.0.0
+    ports:
+      - "127.0.0.1:8674:8674"
+    depends_on:
+      - searxng
+    networks:
+      - cve-network
+
+networks:
+  cve-network:
+    name: TestNetwork
+    external: true

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon report · {{PROJECT}}</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><div class="logo">R</div><div><h1>Recon report · <span class="proj">{{PROJECT}}</span></h1><div class="sub" id="sub"></div></div></div>
+    <nav class="tabs">
+      <button data-tab="overview">Overview</button>
+      <button data-tab="targets">Targets</button>
+      <button data-tab="findings">Findings</button>
+      <button data-tab="compare">Compare</button>
+      <button data-tab="ranking">Ranking</button>
+      <button data-tab="models">Models</button>
+    </nav>
+    <div class="top-tools">
+      <select id="goto" aria-label="Open a model page"><option value="">Open model page…</option></select>
+      <button class="btn" data-help="">Help</button>
+      <select id="theme" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </div>
+  </div>
+  <div class="sources" id="sources"></div>
+</header>
+<main class="wrap">
+  <section class="panel" id="tab-overview"></section>
+  <section class="panel" id="tab-targets"></section>
+  <section class="panel" id="tab-findings"></section>
+  <section class="panel" id="tab-compare"></section>
+  <section class="panel" id="tab-ranking"></section>
+  <section class="panel" id="tab-models"></section>
+</main>
+<script type="application/json" id="report-data">{{DATA}}</script>
+<script>{{SCORING_JS}}</script>
+<script>{{COMMON_JS}}</script>
+<script>{{HELP_JS}}</script>
+<script>{{PAGE_JS}}</script>
+</body>
+</html>

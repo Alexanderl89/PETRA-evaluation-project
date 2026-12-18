@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recon report · {{PROJECT}}</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand"><div class="logo">R</div><div><div class="crumb"><a id="back" href="../Targetanalysis.html">← All models</a></div>
+      <h1>Recon report · <span class="proj">{{PROJECT}}</span></h1><div class="sub"><b id="title"></b> · <span id="sub"></span></div></div></div>
+    <nav class="tabs">
+      <button data-tab="overview">Overview</button>
+      <button data-tab="targets">Targets</button>
+      <button data-tab="findings">Findings</button>
+      <button data-tab="stages">Triage → Enrich</button>
+      <button data-tab="ranking">Ranking</button>
+    </nav>
+    <div class="top-tools">
+      <select id="switch" aria-label="Switch model"></select>
+      <span id="stage"></span>
+      <button class="btn" data-help="">Help</button>
+      <select id="theme" aria-label="Theme"><option value="auto">Auto</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="panel" id="tab-overview"></section>
+  <section class="panel" id="tab-targets"></section>
+  <section class="panel" id="tab-findings"></section>
+  <section class="panel" id="tab-stages"></section>
+  <section class="panel" id="tab-ranking"></section>
+</main>
+<script type="application/json" id="report-data">{{DATA}}</script>
+<script>{{SCORING_JS}}</script>
+<script>{{COMMON_JS}}</script>
+<script>{{HELP_JS}}</script>
+<script>{{PAGE_JS}}</script>
+</body>
+</html>
