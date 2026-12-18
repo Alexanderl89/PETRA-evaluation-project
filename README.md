@@ -63,7 +63,7 @@ PETRA-evaluation-project/
 
 ## Running PETRA
 
-1. **Python.** Install the dependencies with `uv sync` (Python 3.11 or later).
+1. **Python.** Install the dependencies with `uv sync` (Python 3.14 or later).
 2. **Tools.** Run `./setup.sh` with Docker running. It clones HackTricks and downloads the EPSS snapshot into `resources/`, starts the services in `docker-compose.yml`, and fetches the Exploit-DB, CISA KEV and NVD databases. Running it again removes the containers' data and fetches the databases anew.
 3. **Models.** Download and convert the models with `LLAMA_CPP=/path/to/llama.cpp python config/get_models.py` (see [docs/model-selection.md](docs/model-selection.md)), then start the server with `config/run_llama-server.sh`. It listens on port 8071, which `model_config.json` points to. `python main.py list-models` shows the models it offers.
 4. **Keys.** The web search and advisory tools read `TAVILY_API_KEY`, `GITHUB_TOKEN` and `CIRCL_API_KEY` from the environment or from a `.env` file in the repository root, which is not committed.
