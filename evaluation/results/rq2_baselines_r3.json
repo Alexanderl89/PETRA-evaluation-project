@@ -1,0 +1,209 @@
+{
+  "report": "R3",
+  "selections": 5,
+  "epss": {
+    "source": "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz (downloaded by setup.sh)",
+    "model_version": "v2026.06.15",
+    "score_date": "2026-11-24T12:00:20Z"
+  },
+  "widened_by_plugin": 0,
+  "metrics": {
+    "Qwen3.6-35B-A3B": {
+      "nDCG@5": 0.56,
+      "Recall@5": 2,
+      "nDCG@10": 0.73,
+      "Recall@10": 4
+    },
+    "Qwen3.8-27B": {
+      "nDCG@5": 0.58,
+      "Recall@5": 2,
+      "nDCG@10": 0.7,
+      "Recall@10": 3
+    },
+    "gemma-4-26B-A4B": {
+      "nDCG@5": 0.53,
+      "Recall@5": 2,
+      "nDCG@10": 0.65,
+      "Recall@10": 3
+    },
+    "Qwen3.6-35B-A3B (one per plugin)": {
+      "nDCG@5": 0.56,
+      "Recall@5": 2,
+      "nDCG@10": 0.73,
+      "Recall@10": 4
+    },
+    "Qwen3.8-27B (one per plugin)": {
+      "nDCG@5": 0.61,
+      "Recall@5": 2,
+      "nDCG@10": 0.73,
+      "Recall@10": 3
+    },
+    "gemma-4-26B-A4B (one per plugin)": {
+      "nDCG@5": 0.53,
+      "Recall@5": 2,
+      "nDCG@10": 0.65,
+      "Recall@10": 3
+    },
+    "Nessus": {
+      "nDCG@5": 0.52,
+      "Recall@5": 1.83,
+      "nDCG@10": 0.56,
+      "Recall@10": 3.0
+    },
+    "Nessus (one per plugin)": {
+      "nDCG@5": 0.55,
+      "Recall@5": 3.0,
+      "nDCG@10": 0.59,
+      "Recall@10": 3.33
+    },
+    "EPSS": {
+      "nDCG@5": 0.0,
+      "Recall@5": 0.0,
+      "nDCG@10": 0.0,
+      "Recall@10": 0.0
+    },
+    "EPSS (one per plugin)": {
+      "nDCG@5": 0.43,
+      "Recall@5": 2.0,
+      "nDCG@10": 0.43,
+      "Recall@10": 2.0
+    },
+    "P2": {
+      "nDCG@5": 0.68,
+      "Recall@5": 2
+    },
+    "P3": {
+      "nDCG@5": 0.8,
+      "Recall@5": 4
+    }
+  },
+  "pentester_plugin_repeats": {
+    "P2": [],
+    "P3": []
+  },
+  "baselines": {
+    "Nessus": [
+      {
+        "places": "1–6",
+        "size": 6,
+        "selections": {
+          "1": 4,
+          "4": 1
+        }
+      },
+      {
+        "places": "7–8",
+        "size": 2,
+        "selections": {
+          "5": 2
+        }
+      },
+      {
+        "places": "9–10",
+        "size": 2,
+        "selections": {}
+      }
+    ],
+    "Nessus (one per plugin)": [
+      {
+        "places": "1–4",
+        "size": 4,
+        "selections": {
+          "1": 2,
+          "4": 1
+        }
+      },
+      {
+        "places": "5",
+        "size": 1,
+        "selections": {
+          "5": 1
+        }
+      },
+      {
+        "places": "6",
+        "size": 1,
+        "selections": {}
+      },
+      {
+        "places": "7",
+        "size": 1,
+        "selections": {}
+      },
+      {
+        "places": "8",
+        "size": 1,
+        "selections": {
+          "5": 1
+        }
+      },
+      {
+        "places": "9–14",
+        "size": 6,
+        "selections": {
+          "2": 1
+        }
+      }
+    ],
+    "EPSS": [
+      {
+        "places": "1–84",
+        "size": 84,
+        "selections": {}
+      }
+    ],
+    "EPSS (one per plugin)": [
+      {
+        "places": "1",
+        "size": 1,
+        "selections": {}
+      },
+      {
+        "places": "2",
+        "size": 1,
+        "selections": {
+          "2": 1
+        }
+      },
+      {
+        "places": "3–4",
+        "size": 2,
+        "selections": {}
+      },
+      {
+        "places": "5",
+        "size": 1,
+        "selections": {
+          "1": 1
+        }
+      },
+      {
+        "places": "6",
+        "size": 1,
+        "selections": {
+          "1": 1
+        }
+      },
+      {
+        "places": "7",
+        "size": 1,
+        "selections": {}
+      },
+      {
+        "places": "8",
+        "size": 1,
+        "selections": {}
+      },
+      {
+        "places": "9",
+        "size": 1,
+        "selections": {}
+      },
+      {
+        "places": "10",
+        "size": 1,
+        "selections": {}
+      }
+    ]
+  }
+}

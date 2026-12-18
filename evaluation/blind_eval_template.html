@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blind utvärdering av rankningslistor</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--line:#dde1e6;--text:#1d232b;--muted:#5d6773;--accent:#2f5fd0;--pick:#e6edfc;--warn:#a35400}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:70px}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:16px 24px}
+header h1{margin:0 0 4px;font-size:20px}
+header p{margin:0;color:var(--muted);max-width:950px}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+main{padding:20px 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:14px;max-width:1200px}
+.card h3{margin:0 0 8px;font-size:16px}
+.notice{border-left:4px solid var(--warn);background:#fff7ec}
+.locked{border-left:4px solid #2e7d32;background:#f1f8f1}
+.drop{border:2px dashed var(--line);border-radius:8px;padding:28px;text-align:center;color:var(--muted);margin:10px 0}
+.drop label{color:var(--accent);cursor:pointer;text-decoration:underline}
+.columns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,1fr);gap:12px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.column{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.column h3{margin:0 0 8px;font-size:15px}
+.column{display:flex;flex-direction:column}
+.place{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:grid;gap:6px}
+.place input{width:100%}
+.column ol{list-style:none;margin:0;padding:0}
+.column li{padding:6px 8px;border-radius:6px;cursor:pointer;border:1px solid transparent}
+.column li:hover{background:#f0f3f8}
+.column li.on{background:var(--pick);border-color:var(--accent)}
+.rank{display:inline-block;min-width:20px;font-weight:600}
+.muted{color:var(--muted)}
+.block h4{margin:12px 0 4px;font-size:13px}
+.block pre{white-space:pre-wrap;font:inherit;margin:0}
+.motivation{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0}
+.motivation pre{white-space:pre-wrap;font:inherit;margin:4px 0 8px}
+details summary{cursor:pointer;color:var(--accent);margin:4px 0}
+.motivation>summary{color:var(--text);margin:0}
+.motivation[open]>summary{margin-bottom:6px}
+.sev{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600;color:#fff;background:#8a939e;margin:0 4px}
+.sev-critical{background:#91243e}.sev-high{background:#dd4b50}.sev-medium{background:#f18c43}
+.sev-low{background:#f8c851;color:#3b2f00}.sev-info{background:#67ace1}
+table{border-collapse:collapse}
+th,td{text-align:left;padding:4px 14px 4px 0;vertical-align:top}
+input[type=text],textarea,select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+textarea{width:100%;min-height:60px;margin-top:4px}
+.choice label{margin-right:12px;white-space:nowrap}
+.rate{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:6px 16px;align-items:center}
+.big{font:inherit;padding:8px 16px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer;margin-top:10px}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 24px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+footer button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+footer button.plain{background:#fff;color:var(--accent)}
+footer .progress{margin-right:auto}
+.warnings{margin:0;padding-left:18px}
+.side{display:grid;grid-template-columns:minmax(0,3fr) minmax(320px,2fr);gap:14px;align-items:start;max-width:1200px}
+.side .card{margin-bottom:0}
+@media (max-width:800px){.side{grid-template-columns:1fr}}
+.warnings li{color:var(--warn)}
+</style>
+</head>
+<body>
+
+<!-- Datan byggs in här av evaluation/build_blind_pages.py (eller av knappen "Spara fil för utvärderare"),
+     och svaren av knappen "Spara kopia att skicka tillbaka". Fyll inte i för hand; se evaluation/build_blind_pages.py. -->
+<script id="eval-data" type="application/json">null</script>
+<script id="eval-answers" type="application/json">null</script>
+
+<header>
+  <h1>Blind utvärdering av rankningslistor <span id="title" class="muted"></span></h1>
+  <p><strong>Steg 1:</strong> listorna visas utan källa. Läs sårbarheterna och rangordna listorna.
+     <strong>Steg 2</strong> öppnas när steg 1 är klart: läs motiveringarna i varje lista som har sådana, och betygsätt listan.
+     När steg 2 har öppnats går steg 1 inte att ändra.</p>
+</header>
+<nav></nav>
+<main></main>
+<footer></footer>
+
+<script>
+const RATINGS = [  // [key, name, question, label of 0, 1, 2]; one rating of each per list
+  ["correct", "Korrekthet och severity",
+   "Stämmer det motiveringarna påstår om sårbarheterna och målet, och är den angivna severityn rimlig för målet?",
+   ["innehåller fel eller påhittade påståenden", "delvis korrekt", "korrekt"]],
+  ["useful", "Användbarhet", "Hjälper motiveringarna att avgöra om och hur sårbarheterna ska testas?",
+   ["inte användbara", "något användbara", "mycket användbara"]],
+];
+const TAB_NAMES = {data: "Data", ranking: "1. Rangordning", justifications: "2. Motiveringar"};
+const VIEWS = {data: renderDataView, ranking: renderRankingView, justifications: renderJustificationsView};
+const EVALUATOR = readBlock("eval-data") !== null;  // data built in: this is the evaluator's copy, not the template
+let DATA, FINDINGS, LISTS, DATA_HASH;
+let loadErrors = [], loadedNames = [];
+let answers, currentTab, selected = "";
+
+// The JSON in one of the page's data blocks, or null when it is empty or unreadable.
+function readBlock(id) {
+  try { return JSON.parse(document.getElementById(id).textContent); } catch (e) { return null; }
+}
+
+// Makes `d` the page's data and rebuilds the lookups; findings without an id and rows without a finding are left out as unused template rows.
+function setData(d) {
+  DATA = {title: d.title || "", findings: (d.findings || []).filter(f => String(f.id ?? "").trim()), lists: d.lists || []};
+  FINDINGS = new Map(DATA.findings.map(f => [String(f.id), f]));
+  LISTS = DATA.lists.map(l => ({label: String(l.label ?? ""), rows: (l.rows || []).filter(r => String(r.finding ?? "").trim()).sort((a, b) => a.rank - b.rank)}))
+    .sort((a, b) => a.label.localeCompare(b.label));
+  DATA_HASH = hashText(JSON.stringify(DATA));
+}
+
+// A short, stable hash of a text (FNV-1a), used to tie answers to the data they were given on.
+function hashText(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(16).padStart(8, "0");
+}
+
+// Text made safe to put inside HTML.
+function esc(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+}
+
+// "plugin – name" for a finding, as one line.
+function string_finding(f) {
+  return [f.plugin_id, f.name].filter(Boolean).map(esc).join(" – ") || esc(f.id);
+}
+
+// A text turned into a safe part of a file name.
+function string_filename(text) {
+  return String(text || "").trim().replace(/[^\wåäöÅÄÖ-]+/g, "_") || "utan_namn";
+}
+
+// The lists that have justifications (the models' lists), which are rated in step 2.
+function ratedLists() {
+  return LISTS.filter(l => l.rows.some(r => String(r.justification || "").trim()));
+}
+
+// Whether step 1 is submitted in the evaluator's copy, so it can no longer change and step 2 is open.
+function isLocked() {
+  return EVALUATOR && !!answers.step1_done;
+}
+
+// Whether one list has both its step-2 ratings.
+function isRated(label) {
+  const r = answers.justifications[label];
+  return !!(r && RATINGS.every(([k]) => Number.isInteger(r[k])));  // 0 is a rating too
+}
+
+// Problems in the loaded data: unreadable files, duplicate ids or labels, missing labels, and rows that point to no finding.
+function dataProblems() {
+  const problems = [...loadErrors];
+  const ids = DATA.findings.map(f => String(f.id));
+  ids.filter((id, i) => ids.indexOf(id) !== i).forEach(id => problems.push(`Finding-id "${id}" finns flera gånger.`));
+  const labels = LISTS.map(l => l.label);
+  if (labels.includes("")) problems.push("En lista saknar \"label\".");
+  labels.filter((l, i) => l && labels.indexOf(l) !== i).forEach(l => problems.push(`Listan "${l}" finns flera gånger.`));
+  LISTS.forEach(l => l.rows.forEach(r => {
+    if (!FINDINGS.has(String(r.finding))) problems.push(`Lista ${l.label}, rank ${r.rank}: finding "${r.finding}" finns inte i findings.`);
+  }));
+  if (!DATA.findings.length && !LISTS.length) problems.push(EVALUATOR ? "Filen innehåller ingen data." : "Ingen data inladdad ännu.");
+  return problems;
+}
+
+// The card shown above every tab when the data has problems or is still empty.
+function dataNotice() {
+  const problems = dataProblems();
+  return problems.length ? `<div class="card notice"><strong>Datan</strong><ul>${problems.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
+}
+
+// The template's "Data" tab: load the filled-in JSON files and see what was loaded.
+function renderDataView() {
+  const loaded = loadedNames.length ? `<p><strong>Inladdat:</strong> ${loadedNames.map(esc).join(", ")} –
+      ${DATA.findings.length} findings, ${LISTS.length} listor (${LISTS.map(l => esc(l.label) + ": " + l.rows.length).join(", ")}).</p>
+      <p class="muted">Kontrollera flik 1 och 2 (här är steg 2 alltid öppet som förhandsvisning), och klicka sedan på "Spara fil för utvärderare".</p>` : "";
+  return `<div class="card"><h3>Ladda in datafiler</h3>
+    <p>Välj <code>findings.json</code> och en fil per lista (<code>list_A.json</code> …) på en gång. Nya filer ersätter de inladdade.
+       Den sparade filen har datan inbyggd; det är den du skickar till utvärderaren.</p>
+    <div class="drop" id="drop">Dra in filerna hit, eller <label>välj filer<input type="file" id="files" multiple accept=".json,application/json" hidden></label></div>
+    ${loaded}</div>`;
+}
+
+// The lists side by side, one column each, with the selected finding marked in every list and the list's place and comment under it.
+function renderColumns() {
+  return `<div class="columns">${LISTS.map(l => `<div class="column"><h3>Lista ${esc(l.label)}</h3><ol>${l.rows.map(r => {
+    const id = String(r.finding), f = FINDINGS.get(id) || {id, name: "(okänd finding)"};
+    return `<li class="${id === selected ? "on" : ""}" data-finding="${esc(id)}"><span class="rank">${esc(r.rank)}.</span> ${string_finding(f)}</li>`;
+  }).join("")}</ol>${string_place(l.label)}</div>`).join("")}</div>`;
+}
+
+// A list's place picker, offering only the places no other list has taken, and its comment field.
+function string_place(label) {
+  const lock = isLocked() ? "disabled" : "";
+  const own = listAnswer(label).position;
+  const taken = new Set(LISTS.filter(l => l.label !== label).map(l => listAnswer(l.label).position).filter(Boolean));
+  const free = LISTS.map((_, i) => i + 1).filter(p => !taken.has(p));
+  return `<div class="place"><label><strong>Plats</strong> <select data-position="${esc(label)}" ${lock}><option value="">–</option>
+    ${free.map(p => `<option value="${p}" ${own === p ? "selected" : ""}>${p}</option>`).join("")}</select></label>
+    <input type="text" data-list-comment="${esc(label)}" value="${esc(listAnswer(label).comment)}" placeholder="Kommentar (valfri)" ${lock}></div>`;
+}
+
+// "host (hostname)" and the ports of a finding, as table rows.
+function string_target(f) {
+  const host = [f.host, f.hostname && f.hostname !== f.host ? `(${f.hostname})` : ""].filter(Boolean).map(esc).join(" ");
+  const ports = (f.ports || []).map(esc).join(", ");
+  return `<tr><td>Värd</td><td>${host || "–"}</td></tr><tr><td>Portar</td><td>${ports || "–"}</td></tr>`;
+}
+
+// The selected finding in step 1: Nessus text, host and ports (no model text).
+function renderFindingPanel() {
+  const f = FINDINGS.get(selected);
+  if (!f) return '<div class="card muted">Klicka på en sårbarhet i listorna för att se Nessus-beskrivningen, värd och portar.</div>';
+  return `<div class="card block"><h3>${string_finding(f)}</h3>
+    <h4>Mål</h4><table>${string_target(f)}</table>
+    <h4>Nessus-beskrivning</h4><pre>${esc(f.description) || '<span class="muted">–</span>'}</pre></div>`;
+}
+
+// Step 1's status: how the ranking works, what is still missing, and the button that submits step 1.
+function renderStep1Status() {
+  const submit = !EVALUATOR ? '<p class="muted">I utvärderarens fil finns här knappen "Klar med steg 1".</p>'
+    : isLocked() ? `<div class="card locked">Steg 1 är inskickat ${esc(answers.step1_done.slice(0, 16).replace("T", " "))} och kan inte ändras. Fortsätt under flik 2.</div>`
+    : '<button class="big" id="finish-step1">Klar med steg 1</button>';
+  return `<div class="card"><h3>Rangordna listorna</h3><p class="muted">Välj en plats under varje lista: 1 = bästa listan.
+    Varje plats används en gång, så en plats som en annan lista har tagit visas inte.</p>
+    <h4>Saknas</h4><ul class="warnings" id="warnings"></ul>${submit}</div>`;
+}
+
+// Tab 1: evaluator name, the lists side by side with their places, then the selected finding next to step 1's status.
+function renderRankingView() {
+  return `<div class="card"><label><strong>Utvärderare</strong> <input type="text" id="rater" value="${esc(answers.rater)}" placeholder="Namn eller initialer"></label>
+      <p class="muted">Klicka på en sårbarhet för att läsa om den. Rangordna listorna med platsvalet under varje lista.
+         Svaren sparas i webbläsaren medan du arbetar.</p></div>`
+    + renderColumns() + `<div class="side">${renderFindingPanel()}${renderStep1Status()}</div>`;
+}
+
+// A justification's sources and PoC links as HTML, or "" when it has none.
+function string_sources(row) {
+  const link = url => /^https?:\/\//i.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : esc(url);
+  const sources = (row.enrichments || []).map(e => `<li><strong>${esc(e.title)}</strong>${(e.ids || []).length ? " · " + e.ids.map(esc).join(", ") : ""}
+    ${e.summary ? `<div>${esc(e.summary)}</div>` : ""}${(e.references || []).length ? `<div>${e.references.map(link).join("<br>")}</div>` : ""}</li>`).join("");
+  const pocs = (row.poc_links || []).map(u => `<li>${link(u)}</li>`).join("");
+  return (sources ? `<h4>Källor</h4><ul>${sources}</ul>` : "") + (pocs ? `<h4>PoC-länkar</h4><ul>${pocs}</ul>` : "");
+}
+
+// A severity as a coloured badge (Critical to Info), or "–" when there is none.
+function string_severity(severity) {
+  const s = String(severity || "").trim();
+  return s ? `<span class="sev sev-${esc(s.toLowerCase())}">${esc(s[0].toUpperCase() + s.slice(1).toLowerCase())}</span>` : "–";
+}
+
+// One finding in a list as the model wrote about it, collapsible: rank, Nessus name and severity on the closed line; target, title, summary, justification and sources inside.
+function renderJustification(row) {
+  const f = FINDINGS.get(String(row.finding)) || {id: row.finding};
+  return `<details class="motivation block"><summary><strong>${esc(row.rank)}. ${string_finding(f)}</strong> ${string_severity(row.severity)}</summary>
+    <details><summary>Nessus-beskrivning, värd och portar</summary><table>${string_target(f)}</table><pre>${esc(f.description) || "–"}</pre></details>
+    ${row.title ? `<h4>${esc(row.title)}</h4>` : ""}${row.summary ? `<pre>${esc(row.summary)}</pre>` : ""}
+    <h4>Motivering</h4><pre>${esc(row.justification) || "–"}</pre>${string_sources(row)}</details>`;
+}
+
+// A list's two 0–2 ratings and its comment, for all of its justifications together.
+function renderListRatings(label) {
+  const r = answers.justifications[label] || {};
+  const ratings = RATINGS.map(([key, name, hint, scale]) => `<div><strong>${name}</strong> <span class="muted">${hint}</span></div>
+    <div class="choice">${scale.map((text, n) => `<label><input type="radio" name="${esc(label)}-${key}" data-jl="${esc(label)}"
+      data-rate="${key}" value="${n}" ${r[key] === n ? "checked" : ""}> ${n} = ${esc(text)}</label>`).join("<br>")}</div>`).join("");
+  return `<h4>Betyg för lista ${esc(label)}</h4><div class="rate">${ratings}</div>
+    <textarea data-jl="${esc(label)}" data-jcomment placeholder="Kommentar (valfri)">${esc(r.comment)}</textarea>`;
+}
+
+// Tab 2: each list with justifications, all of them shown, then the list's ratings; open only after step 1 is submitted (always open in the template's preview).
+function renderJustificationsView() {
+  if (EVALUATOR && !isLocked()) return '<div class="card notice">Steg 2 öppnas när du har klickat på "Klar med steg 1" under flik 1.</div>';
+  const cards = ratedLists().map(l => `<div class="card block"><h3>Lista ${esc(l.label)}</h3>
+    ${l.rows.map(renderJustification).join("")}${renderListRatings(l.label)}</div>`).join("");
+  return `<div class="card"><p class="muted">Klicka på en sårbarhet för att fälla ut eller fälla ihop den. Läs alla motiveringar i en lista och ge sedan listan ett betyg 0–2 per fråga, enligt skalan vid frågan.
+      Listor utan motiveringar visas inte här.</p>
+      <h4>Saknas</h4><ul class="warnings" id="warnings"></ul></div>` + (cards || '<div class="card muted">Inga motiveringar att bedöma.</div>');
+}
+
+// The tab buttons for this copy: the template also has the "Data" tab.
+function renderNav() {
+  const tabs = EVALUATOR ? ["ranking", "justifications"] : ["data", "ranking", "justifications"];
+  document.querySelector("nav").innerHTML = tabs.map(t => `<button data-tab="${t}" class="${t === currentTab ? "on" : ""}">${TAB_NAMES[t]}</button>`).join("");
+}
+
+// The bottom bar: the template saves the evaluator's file; the evaluator saves the copy to send back.
+function renderFooter() {
+  document.querySelector("footer").innerHTML = EVALUATOR
+    ? `<span class="progress" id="progress"></span><button id="save-copy">Spara kopia att skicka tillbaka</button>
+       <button class="plain" id="save-json">Ladda ner svar som JSON</button><button class="plain" id="clear">Rensa svar</button>`
+    : `<span class="progress muted">Mallen – ladda in datan under fliken Data.</span><button id="export">Spara fil för utvärderare</button>`;
+}
+
+// Empty answers: no evaluator, step 1 not submitted, no places or ratings.
+function emptyAnswers() {
+  return {rater: "", saved: "", step1_done: "", lists: {}, justifications: {}};
+}
+
+// Whether `a` looks like a saved answers object.
+function isAnswers(a) {
+  return !!(a && a.lists && a.justifications);
+}
+
+// The newest answers for this data: those built into the file, or those saved in this browser, or empty answers.
+function loadAnswers() {
+  let stored = null;
+  try { stored = JSON.parse(localStorage.getItem("blind-eval-" + DATA_HASH)); } catch (e) { /* storage is blocked */ }
+  const built = readBlock("eval-answers");
+  const options = [stored, built].filter(isAnswers).sort((x, y) => String(y.saved || "").localeCompare(String(x.saved || "")));
+  return options[0] || emptyAnswers();
+}
+
+// Saves the evaluator's answers in the browser with the time; the template's preview answers are never kept.
+function saveAnswers() {
+  if (!EVALUATOR) return;
+  answers.saved = new Date().toISOString();
+  try { localStorage.setItem("blind-eval-" + DATA_HASH, JSON.stringify(answers)); } catch (e) { /* storage is blocked */ }
+}
+
+// One list's step-1 answers (place and comment), created empty the first time.
+function listAnswer(label) {
+  return answers.lists[label] ??= {position: null, comment: ""};
+}
+
+// One list's step-2 answers (ratings and comment), created empty the first time.
+function ratingAnswer(label) {
+  return answers.justifications[label] ??= {correct: null, useful: null, comment: ""};
+}
+
+// What is still missing in step 1: evaluator and a complete, unique order of the lists.
+function step1Warnings() {
+  const w = [];
+  if (!answers.rater.trim()) w.push("Utvärderare saknas.");
+  const used = LISTS.map(l => listAnswer(l.label).position).filter(Boolean);
+  if (used.length < LISTS.length) w.push(`${LISTS.length - used.length} listor saknar plats i rangordningen.`);
+  if (new Set(used).size !== used.length) w.push("Samma plats används för flera listor.");
+  return w;
+}
+
+// What is still missing in step 2: lists without both ratings.
+function step2Warnings() {
+  const left = ratedLists().filter(l => !isRated(l.label)).length;
+  return left ? [`${left} listor saknar betyg.`] : [];
+}
+
+// Updates the progress line and the current tab's list of what is missing.
+function showStatus() {
+  const progress = document.getElementById("progress");
+  if (progress) {
+    const rated = ratedLists();
+    progress.textContent = isLocked()
+      ? `Steg 1 klart · Steg 2: ${rated.filter(l => isRated(l.label)).length} av ${rated.length} listor bedömda`
+      : `Steg 1: ${LISTS.filter(l => listAnswer(l.label).position).length} av ${LISTS.length} listor har plats`;
+  }
+  const el = document.getElementById("warnings");
+  const w = currentTab === "justifications" ? step2Warnings() : step1Warnings();
+  if (el) el.innerHTML = w.map(x => `<li>${esc(x)}</li>`).join("") || "<li class='muted'>Inget – allt är ifyllt.</li>";
+}
+
+// Submits step 1 when it is complete: locks it for good and opens step 2.
+function finishStep1() {
+  const w = step1Warnings();
+  if (w.length) return alert("Steg 1 är inte klart:\n\n" + w.join("\n"));
+  if (!confirm("Skicka in steg 1? Efter det kan du inte ändra rangordningen.")) return;
+  answers.step1_done = new Date().toISOString();
+  saveAnswers();
+  showTab("justifications");
+}
+
+// JSON that is safe inside a <script> block ("<" written as <).
+function jsonForHtml(value) {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
+}
+
+// A copy of this page as one HTML file, with the given data and answers built in and nothing drawn yet.
+function pageWith(data, builtAnswers) {
+  const doc = document.documentElement.cloneNode(true);
+  ["nav", "main", "footer"].forEach(sel => { doc.querySelector(sel).innerHTML = ""; });
+  doc.querySelector("#title").textContent = "";
+  doc.querySelector("#eval-data").textContent = jsonForHtml(data);
+  doc.querySelector("#eval-answers").textContent = jsonForHtml(builtAnswers);
+  return "<!DOCTYPE html>\n" + doc.outerHTML;
+}
+
+// Lets the browser save a text as a file with the given name.
+function saveFile(text, name, type) {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([text], {type}));
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+// Saves the evaluator's file: this page with the loaded data built in and no answers.
+function exportForEvaluator() {
+  const problems = dataProblems();
+  if (problems.length && !confirm("Datan har problem:\n\n" + problems.join("\n") + "\n\nSpara ändå?")) return;
+  saveFile(pageWith(DATA, null), `utvardering_${string_filename(DATA.title)}.html`, "text/html");
+}
+
+// Saves the copy the evaluator sends back: the page with the data and the answers built in.
+function saveReturnCopy() {
+  const w = isLocked() ? step2Warnings() : ["Steg 1 är inte inskickat.", ...step1Warnings()];
+  if (w.length && !confirm("Det här saknas fortfarande:\n\n" + w.join("\n") + "\n\nSpara ändå?")) return;
+  saveAnswers();
+  saveFile(pageWith(DATA, answers), `utvardering_${string_filename(DATA.title)}_${string_filename(answers.rater)}.html`, "text/html");
+}
+
+// Saves only the answers as a JSON file, with the data's hash and the rating keys, for counting the results.
+function saveAnswersJson() {
+  const out = {data_hash: DATA_HASH, title: DATA.title, ratings: RATINGS.map(([key, label]) => ({key, label})), ...answers};
+  saveFile(JSON.stringify(out, null, 2), `svar_${string_filename(DATA.title)}_${string_filename(answers.rater)}.json`, "application/json");
+}
+
+// Reads the chosen JSON files and merges them into the data: a findings file, one file per list, or one file with both.
+async function loadFiles(files) {
+  const merged = {title: "", findings: [], lists: []};
+  loadErrors = []; loadedNames = [];
+  for (const file of files) {
+    try {
+      const obj = JSON.parse(await file.text());
+      if (Array.isArray(obj.findings)) { merged.findings.push(...obj.findings); merged.title ||= obj.title || ""; }
+      if (Array.isArray(obj.lists)) merged.lists.push(...obj.lists);
+      if (Array.isArray(obj.rows)) merged.lists.push(obj);
+      if (![obj.findings, obj.lists, obj.rows].some(Array.isArray)) loadErrors.push(`${file.name}: varken "findings", "lists" eller "rows" hittades.`);
+      loadedNames.push(file.name);
+    } catch (e) {
+      loadErrors.push(`${file.name}: kunde inte läsas (${e.message}).`);
+    }
+  }
+  setData(merged);
+  answers = emptyAnswers();
+  selected = "";
+  showTab("data");
+}
+
+// Draws the chosen tab with its notice, tab buttons and bottom bar.
+function showTab(name) {
+  currentTab = name;
+  document.getElementById("title").textContent = DATA.title ? "· " + DATA.title : "";
+  renderNav();
+  renderFooter();
+  document.querySelector("main").innerHTML = dataNotice() + VIEWS[name]();
+  showStatus();
+}
+
+// Handles clicks: tabs, picking a finding in the lists, submitting step 1, and the bottom bar's buttons.
+function onClick(e) {
+  const t = e.target;
+  if (t.closest("nav button")) return showTab(t.closest("nav button").dataset.tab);
+  if (t.closest("li[data-finding]")) { selected = t.closest("li[data-finding]").dataset.finding; return showTab("ranking"); }
+  if (t.id === "finish-step1") return finishStep1();
+  if (t.id === "export") return exportForEvaluator();
+  if (t.id === "save-copy") return saveReturnCopy();
+  if (t.id === "save-json") return saveAnswersJson();
+  if (t.id === "clear" && confirm("Rensa alla svar i den här filen, även ett inskickat steg 1?")) { answers = emptyAnswers(); saveAnswers(); showTab("ranking"); }
+}
+
+// Stores whatever was typed or picked (or loads chosen files); step-1 answers are ignored once step 1 is submitted.
+function onInput(e) {
+  const t = e.target;
+  if (t.id === "files") { if (e.type === "change") loadFiles([...t.files]); return; }
+  const step1 = t.dataset.position !== undefined || t.dataset.listComment !== undefined;
+  if (step1 && isLocked()) return;
+  if (t.dataset.position !== undefined) listAnswer(t.dataset.position).position = t.value ? Number(t.value) : null;
+  else if (t.dataset.listComment !== undefined) listAnswer(t.dataset.listComment).comment = t.value;
+  else if (t.id === "rater") answers.rater = t.value;
+  else if (t.dataset.rate) ratingAnswer(t.dataset.jl)[t.dataset.rate] = Number(t.value);
+  else if (t.dataset.jcomment !== undefined) ratingAnswer(t.dataset.jl).comment = t.value;
+  else return;
+  saveAnswers();
+  if (t.dataset.position !== undefined) showTab("ranking");  // the other lists no longer offer this place
+  else showStatus();
+}
+
+// Loads files dropped on the template's drop area, and stops the browser from opening dropped files itself.
+function onDrop(e) {
+  e.preventDefault();
+  if (e.type === "drop" && !EVALUATOR && e.target.closest && e.target.closest("#drop")) loadFiles([...e.dataTransfer.files]);
+}
+
+setData(readBlock("eval-data") || {});
+answers = EVALUATOR ? loadAnswers() : emptyAnswers();
+document.addEventListener("click", onClick);
+document.addEventListener("input", onInput);
+document.addEventListener("change", onInput);
+document.addEventListener("dragover", onDrop);
+document.addEventListener("drop", onDrop);
+showTab(EVALUATOR ? "ranking" : "data");
+</script>
+</body>
+</html>
